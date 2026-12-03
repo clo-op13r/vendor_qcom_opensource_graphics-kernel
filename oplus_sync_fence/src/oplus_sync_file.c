@@ -471,7 +471,7 @@ static __init int sync_fence_init(void)
 		goto err1;
 	}
 
-	sync_class = class_create(THIS_MODULE, DEVICE_NAME);
+	sync_class = class_create(DEVICE_NAME);
 	if (IS_ERR(sync_class)) {
 		printk(KERN_ERR "class_create failed\n");
 		ret = PTR_ERR(sync_class);
