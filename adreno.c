@@ -752,7 +752,7 @@ static int adreno_of_get_legacy_pwrlevels(struct adreno_device *adreno_dev,
 	struct device_node *node;
 	int ret;
 
-	node = of_find_node_by_name(parent, "qcom,gpu-pwrlevels");
+	node = of_get_child_by_name(parent, "qcom,gpu-pwrlevels");
 
 	if (node == NULL) {
 		dev_err(&device->pdev->dev,
@@ -763,8 +763,12 @@ static int adreno_of_get_legacy_pwrlevels(struct adreno_device *adreno_dev,
 	ret = adreno_of_parse_pwrlevels(adreno_dev, node);
 
 	if (!ret) {
-		adreno_of_get_initial_pwrlevels(&device->pwrctrl, parent);
+		if (of_property_read_bool(node, "qcom,initial-pwrlevel"))
+			adreno_of_get_initial_pwrlevels(&device->pwrctrl, node);
+		else
+			adreno_of_get_initial_pwrlevels(&device->pwrctrl, parent);
 		adreno_of_get_limits(adreno_dev, parent);
+		adreno_of_get_limits(adreno_dev, node);
 	}
 
 	of_node_put(node);
@@ -777,7 +781,7 @@ static int adreno_of_get_pwrlevels(struct adreno_device *adreno_dev,
 	struct kgsl_device *device = KGSL_DEVICE(adreno_dev);
 	struct device_node *node, *child;
 
-	node = of_find_node_by_name(parent, "qcom,gpu-pwrlevel-bins");
+	node = of_get_child_by_name(parent, "qcom,gpu-pwrlevel-bins");
 	if (node == NULL)
 		return adreno_of_get_legacy_pwrlevels(adreno_dev, parent);
 
