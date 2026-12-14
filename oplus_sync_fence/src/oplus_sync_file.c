@@ -427,28 +427,6 @@ const struct file_operations sw_sync_debugfs_fops = {
 	.compat_ioctl = compat_ptr_ioctl,
 };
 
-static struct device_attribute sync_attr = {
-	.attr =
-		{
-			.name = DEVICE_NAME,
-			.mode = S_IRUGO | S_IWUGO, /*0666*/
-		},
-	.show = NULL,
-	.store = NULL,
-};
-
-static struct attribute *sync_attrs[] = {
-	&sync_attr.attr, NULL,
-};
-
-static const struct attribute_group sync_group = {
-	.attrs = sync_attrs,
-};
-
-static const struct attribute_group *sync_groups[] = {
-	&sync_group, NULL,
-};
-
 static __init int sync_fence_init(void)
 {
 	int ret;
@@ -477,8 +455,7 @@ static __init int sync_fence_init(void)
 		ret = PTR_ERR(sync_class);
 		goto err2;
 	}
-	sync_device = device_create_with_groups(sync_class, NULL, devno, NULL,
-						sync_groups, DEVICE_NAME);
+	sync_device = device_create(sync_class, NULL, devno, NULL, DEVICE_NAME);
 	if (IS_ERR(sync_device)) {
 		printk(KERN_ERR "device_create failed\n");
 		ret = PTR_ERR(sync_device);
